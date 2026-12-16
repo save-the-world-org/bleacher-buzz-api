@@ -28,3 +28,19 @@ exclude `.git/` (its order has no Git buildpack); a Go service keeps it, and go-
 `.git` with it, from the image.
 
 **Next.** The rebuild, then the release into `bleacher-buzz-rc` with the api's volume and passcodes.
+
+## 2026-12-16: the newest of everything, for the security evidence
+
+**Done.** Every module `go.mod` requires is at its newest release (`go get -u -t ./...`, then `go mod tidy`), among
+them go-oidc v3.22.0, x/oauth2 v0.38.0, quic-go v0.66.0 and x/crypto v0.62.0; gin v1.12.0 already was. The go line is
+1.27.0 and the toolchain go1.27.5, the newest Go, which the hosted plane's builder installs too (Paketo go 4.24.1,
+go-dist 2.12.1). golangci-lint v2.16.0, govulncheck v1.11.0. `make verify` passes and govulncheck finds nothing. Syft
+1.57.2 and Grype 0.122.1 find no vulnerability in the module set or in the binary built with `-trimpath` for
+linux/amd64. Driven end to end with the web app: both roles, the parent's roster without medical notes, the snack notes.
+
+**Learned.** What would still fail this image's verdict is outside the repo: the builder's run image, ubuntu-noble-run
+0.0.162, has glibc 2.39-0ubuntu8.12, with a high CVE (CVE-2026-136270) fixed in 8.13, which upstream's 0.0.175
+carries. The lifecycle's launcher (0.21.32, built with go1.27.5) is clean. Moving the builder is the platform's call.
+
+**Next.** Rebase on `main`, push and open the pull request. The image's verdict can read safe only once the builder's
+run image moves past 0.0.162.
