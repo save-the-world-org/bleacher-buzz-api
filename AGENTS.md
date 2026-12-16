@@ -23,8 +23,8 @@ The code:
 |------|------------|
 | `cmd/bleacher-buzz-api/` | the command: its configuration, what it refuses to start on, and the memory limit |
 | `internal/server/` | the routes (`server.go`); the passcode roles, the parent's redaction and the nameless safety notes (`auth.go`); Google sign-in for admins (`oidc.go`) |
-| `internal/store/` | the data as JSON files in `DATA_DIR`: the roster (`roster.go`), the snack board (`snacks.go`), the atomic write (`store.go`); and the admin allowlist from the secret variables (`admins.go`) |
-| `internal/roster/` | the domain types: the roster, its team and players, the snack board, the allowlist |
+| `internal/store/` | the data as JSON files in `DATA_DIR`: the roster and its first start on the sample (`roster.go`), the snack board (`snacks.go`), the atomic write (`store.go`); and the admin allowlist from the secret variables (`admins.go`) |
+| `internal/roster/` | the domain types: the roster, its team and players, the snack board, the allowlist; and the invented sample team (`sample.go`) |
 | `project.toml`, `Procfile` | how Infrared's kpack builds the image and starts it |
 
 The web app that serves every page and proxies `/api/*` here is

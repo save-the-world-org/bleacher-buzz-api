@@ -30,7 +30,9 @@ make run    # :8080, data in .data/, passcodes devonly-parent and devonly-coach;
 make verify # the gate: build, vet, golangci-lint, tests, the harness, govulncheck
 ```
 
-Use invented data only: `.data/` is ignored by git, and a real roster never belongs on a workstation.
+Use invented data only: `.data/` is ignored by git, and a real roster never belongs on a workstation. A `.data/` with
+no roster starts with the invented sample team, as a new environment's volume does; `SAMPLE_ROSTER=off make run`
+starts it empty.
 
 ## Configuration
 

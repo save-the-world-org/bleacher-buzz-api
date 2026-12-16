@@ -22,8 +22,23 @@ func TestLoadConfigDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.port != "8080" || cfg.dataDir != "/data" || cfg.server.Google.ClientID != "" || !cfg.admins.Empty() {
+	if cfg.port != "8080" || cfg.dataDir != "/data" || cfg.server.Google.ClientID != "" || !cfg.admins.Empty() ||
+		!cfg.sampleRoster {
 		t.Errorf("unexpected defaults: %+v", cfg)
+	}
+}
+
+func TestLoadConfigSampleRoster(t *testing.T) {
+	for value, want := range map[string]bool{"": true, "on": true, "off": false} {
+		m := good()
+		m["SAMPLE_ROSTER"] = value
+		cfg, err := loadConfig(env(m))
+		if err != nil {
+			t.Fatalf("SAMPLE_ROSTER=%q: %v", value, err)
+		}
+		if cfg.sampleRoster != want {
+			t.Errorf("SAMPLE_ROSTER=%q: sampleRoster = %v, want %v", value, cfg.sampleRoster, want)
+		}
 	}
 }
 
@@ -40,6 +55,7 @@ func TestLoadConfigRefuses(t *testing.T) {
 		{"short passcode", func(m map[string]string) { m["COACH_PASSCODE"] = "x7q2" }, "COACH_PASSCODE is shorter"},
 		{"the same passcode twice", func(m map[string]string) { m["COACH_PASSCODE"] = m["PARENT_PASSCODE"] }, "are the same"},
 		{"half a Google client", func(m map[string]string) { m["GOOGLE_CLIENT_ID"] = "client.apps.example" }, "set all four"},
+		{"a sample roster neither on nor off", func(m map[string]string) { m["SAMPLE_ROSTER"] = "maybe" }, "SAMPLE_ROSTER must be on or off"},
 	}
 	for _, tc := range cases {
 		m := good()
