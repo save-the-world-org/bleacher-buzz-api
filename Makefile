@@ -10,7 +10,7 @@ DATA_DIR ?= $(CURDIR)/.data
 DEV_PARENT_PASSCODE ?= devonly-parent
 DEV_COACH_PASSCODE ?= devonly-coach
 
-.PHONY: all build run test lint vulncheck harness verify tidy clean
+.PHONY: all build run test lint vulncheck harness descriptor verify tidy clean
 
 all: build
 
@@ -40,10 +40,20 @@ vulncheck: ## Fail on a known vulnerability the code reaches (govulncheck).
 harness: ## Check the agent harness: its manifest, paths and vendored files (ADR 0019).
 	node .infrared/bin/infrared-harness.mjs validate
 
-verify: ## The gate: build, vet, golangci-lint, the tests, the harness and govulncheck. It needs Go and Node 22 or newer.
+# The image's build descriptor keeps .git: the Go order's Paketo Git buildpack runs `git rev-parse HEAD` whenever .git
+# exists, and kpack's exclude deletes files but keeps directories, so an excluded .git is an empty tree that fails the
+# build (project.toml says more). DESCRIPTOR is for testing the check on another file.
+DESCRIPTOR ?= project.toml
+descriptor: ## Check project.toml leaves .git in the build, which the Go order's Git buildpack reads.
+	@if grep -E '^[[:space:]]*exclude[[:space:]]*=' '$(DESCRIPTOR)' | grep -q -E '"/?\.git/?"'; then \
+		echo '$(DESCRIPTOR): exclude names .git: the image build fails in the Git buildpack (see the comment in project.toml)'; \
+		exit 1; \
+	fi
+
+verify: ## The gate: build, vet, golangci-lint, the build descriptor, the tests, the harness and govulncheck. It needs Go and Node 22 or newer.
 	go build ./...
 	go vet ./...
-	$(MAKE) lint test harness vulncheck
+	$(MAKE) lint descriptor test harness vulncheck
 
 tidy: ## Tidy go.mod and go.sum.
 	go mod tidy
