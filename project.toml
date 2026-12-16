@@ -4,10 +4,14 @@
 schema-version = "0.2"
 name = "bleacher-buzz-api"
 
-# The agent harness and the workstation's files never ship in the image (ADR 0019). Nor does .git/: kpack's clone keeps
-# it, and its blobs hold every file left out here (infrared-docs-internal ADR 0093).
+# The agent harness and the workstation's files never ship in the image (ADR 0019).
+#
+# .git/ stays, unlike in a Node app's descriptor: the Go order's Paketo Git buildpack runs `git rev-parse HEAD` whenever
+# .git exists, and kpack's exclude deletes files but keeps directories, so excluding .git/ leaves an empty tree that
+# fails that step. It never reaches the image: Paketo's go-build removes the whole source tree, .git with it, once the
+# binary is built (BP_KEEP_FILES is unset), as infrared-api and the other Go services build.
 [io.buildpacks]
-exclude = [".git/", ".infrared/", ".claude/", "AGENTS.md", "CLAUDE.md", "/bin/", "/.data/"]
+exclude = [".infrared/", ".claude/", "AGENTS.md", "CLAUDE.md", "/bin/", "/.data/"]
 
 [[io.buildpacks.build.env]]
 name = "BP_GO_TARGETS"

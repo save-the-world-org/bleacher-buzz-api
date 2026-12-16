@@ -33,8 +33,9 @@ the two are one Product, released together as one umbrella chart.
 
 ## The gate
 
-`make verify` runs `go build` and `go vet`, golangci-lint, the Go tests, the
-harness and govulncheck. The manifest's `verify.layers` splits it into steps,
+`make verify` runs `go build` and `go vet`, golangci-lint, a check that
+`project.toml` leaves `.git` in the build, the Go tests, the harness and
+govulncheck. The manifest's `verify.layers` splits it into steps,
 each with what to do when it fails. The tests need no cluster and no network:
 the store's run in a temporary directory.
 

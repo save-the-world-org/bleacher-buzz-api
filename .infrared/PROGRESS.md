@@ -16,3 +16,15 @@ every default secret gone, since a default in public code is a published passcod
 
 **Next.** The Product's first release into `bleacher-buzz-rc`: the api's volume, `DATA_DIR`, its secret passcodes and
 `/healthz` set for the environment, then an invented roster saved and read back through the web app.
+
+## 2026-12-16: the image builds (the Git buildpack and .git)
+
+**Done.** The first build on Infrared failed in Paketo's Git buildpack (`git rev-parse HEAD`: not a git repository).
+`project.toml` no longer excludes `.git/`, and `make descriptor`, part of `make verify`, fails if it ever does again.
+
+**Learned.** kpack applies a descriptor's `exclude` by deleting files and keeping directories, so an excluded `.git/`
+is an empty tree; the Go order's Git buildpack runs whenever `.git` exists, and an empty one fails it. A Node app may
+exclude `.git/` (its order has no Git buildpack); a Go service keeps it, and go-build removes the whole source tree,
+`.git` with it, from the image.
+
+**Next.** The rebuild, then the release into `bleacher-buzz-rc` with the api's volume and passcodes.

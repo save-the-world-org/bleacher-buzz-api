@@ -20,8 +20,8 @@
     "layers": [
       {
         "label": "static",
-        "cmd": "go build ./... && go vet ./... && make lint",
-        "repair": "Read the first error only; the rest usually share its cause. make lint installs golangci-lint into bin/ when it is not on PATH."
+        "cmd": "go build ./... && go vet ./... && make lint descriptor",
+        "repair": "Read the first error only; the rest usually share its cause. make lint installs golangci-lint into bin/ when it is not on PATH. make descriptor fails when project.toml's exclude names .git: take it out, since the Go order's Git buildpack reads .git (the comment there says why)."
       },
       {
         "label": "runtime",
