@@ -32,6 +32,9 @@ type config struct {
 	dataDir string
 	server  server.Config
 	admins  roster.AdminList
+	// sampleRoster starts a volume with no roster on the invented sample team
+	// (SAMPLE_ROSTER, on unless set to off).
+	sampleRoster bool
 }
 
 func main() {
@@ -47,6 +50,15 @@ func run() error {
 	}
 	if err := store.CheckDir(cfg.dataDir); err != nil {
 		return err
+	}
+	if cfg.sampleRoster {
+		seeded, err := store.SeedRoster(cfg.dataDir)
+		if err != nil {
+			return fmt.Errorf("start the sample roster: %w", err)
+		}
+		if seeded {
+			log.Printf("no roster in %s: started it with the invented sample team (SAMPLE_ROSTER=off starts empty)", cfg.dataDir)
+		}
 	}
 	setMemoryLimit(os.Getenv("MEMORY_LIMIT"))
 	// Gin's debug mode prints its route table and warnings at every start:
@@ -86,6 +98,13 @@ func loadConfig(getenv func(string) string) (config, error) {
 	}
 	if cfg.port == "" {
 		cfg.port = "8080"
+	}
+	switch getenv("SAMPLE_ROSTER") {
+	case "", "on":
+		cfg.sampleRoster = true
+	case "off":
+	default:
+		return config{}, errors.New("SAMPLE_ROSTER must be on or off: on (the default) starts a volume with no roster on the invented sample team")
 	}
 	if cfg.dataDir == "" {
 		return config{}, errors.New("DATA_DIR is not set: name the directory the api keeps its data in (its volume, /data in an environment)")

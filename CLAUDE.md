@@ -20,6 +20,9 @@ reaches the api.
 - **The data is two files in `DATA_DIR`,** `roster.json` (whole, as the coach saves it) and `snacks.json` (per slot,
   read-modify-write), each under its own lock and written atomically (temporary file, sync, rename). A missing file is
   empty data; a damaged one is an error, never empty data, so a save never replaces a team's roster with nothing.
+  A volume with no `roster.json` at start gets the invented sample team (`internal/roster/sample.go`), once, unless
+  `SAMPLE_ROSTER=off`; any file already there, even an empty one, is never replaced, and a coach's first save
+  replaces the sample.
   The api checks `DATA_DIR` is writable before it serves. The allowlist is never on the volume: the app must not be able
   to change who may administer it.
 - **It refuses to start on a bad configuration,** naming the variable and never a value
@@ -31,6 +34,7 @@ reaches the api.
   | `PARENT_PASSCODE`, `COACH_PASSCODE` | yes | required, 8 characters or more, and different. There are no defaults: the code is public |
   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OAUTH_REDIRECT_URL`, `SESSION_SECRET` | yes | all four, or none: none leaves Google sign-in off |
   | `ADMIN_EMAILS`, `ADMIN_DOMAINS` | yes | the allowlist, separated by commas |
+  | `SAMPLE_ROSTER` | no | `on` unless set: a volume with no roster starts with the invented sample team; `off` starts it empty |
   | `PORT` | no | 8080 unless set; the chart sets it |
   | `CORS_ALLOWED_ORIGIN` | no | only for a web app that calls the api directly (`NEXT_PUBLIC_API_URL`); never set in an environment |
   | `MEMORY_LIMIT` | no | the container's limit in bytes, from the chart: the runtime's soft limit is 90 percent of it |

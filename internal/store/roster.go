@@ -2,6 +2,10 @@ package store
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -36,6 +40,25 @@ func (s *Rosters) Get(context.Context) (roster.Roster, error) {
 		r.Players = []roster.Player{}
 	}
 	return r, nil
+}
+
+// SeedRoster writes roster.Sample to dir's RosterFile when that file does not
+// exist, and reports whether it did. It runs once, at start, before the api
+// serves. Any file already there, even an empty one, is left as it is: a
+// coach's roster, or one a person put on the volume, is never replaced.
+func SeedRoster(dir string) (bool, error) {
+	path := filepath.Join(dir, RosterFile)
+	if _, err := os.Lstat(path); err == nil {
+		return false, nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return false, fmt.Errorf("check %s: %w", RosterFile, err)
+	}
+	r := roster.Sample()
+	r.UpdatedAt = time.Now().UTC().Truncate(time.Second)
+	if err := writeJSON(path, r); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // Put replaces the stored roster and returns it as stored.
