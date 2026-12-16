@@ -1,0 +1,63 @@
+{
+  "harness": 1,
+  "$comment": "The manifest (ADR 0019). Nothing else may hardcode a harness path: resolve one with node .infrared/bin/infrared-harness.mjs path <key>. A path left out is not kept in this repo. template is written by infrared-harness init and sync, never by hand.",
+  "product": "bleacher-buzz-api",
+  "root": ".infrared",
+  "paths": {
+    "instructions": "AGENTS.md",
+    "cli": ".infrared/bin/infrared-harness.mjs",
+    "mission": ".infrared/MISSION.md",
+    "progress": ".infrared/PROGRESS.md",
+    "decisions": ".infrared/DECISIONS.md",
+    "goldenRules": ".infrared/golden-rules.md",
+    "scripts": ".infrared/scripts",
+    "claudeSettings": ".claude/settings.json",
+    "claudeHooks": ".claude/hooks",
+    "claudeIgnore": ".claude/.gitignore"
+  },
+  "verify": {
+    "all": "make verify",
+    "layers": [
+      {
+        "label": "static",
+        "cmd": "go build ./... && go vet ./... && make lint",
+        "repair": "Read the first error only; the rest usually share its cause. make lint installs golangci-lint into bin/ when it is not on PATH."
+      },
+      {
+        "label": "runtime",
+        "cmd": "make test",
+        "repair": "The Go tests, which need no cluster and no network: the store's run on a temporary directory. A failure in internal/store names the file and what was lost or leaked; in cmd/bleacher-buzz-api, the variable a configuration was refused on. A test must never print a passcode or a child's details: its data is invented."
+      },
+      {
+        "label": "vulnerabilities",
+        "cmd": "make vulncheck",
+        "repair": "govulncheck names each vulnerability the code calls and the version that fixes it. In the standard library: move go.mod's toolchain line to that Go release (go mod edit -toolchain=goX.Y.Z). In a module: go get <module>@<fixed version>, then go mod tidy. A finding with no fix yet goes to the owner: never drop the step."
+      }
+    ]
+  },
+  "delivery": {
+    "mode": "pull-request"
+  },
+  "credentials": [],
+  "template": {
+    "$comment": "`vendor` is the path keys whose files are harness-template's, not this repository's: the template's `sync`, run from a harness-template checkout (`node <checkout>/bin/infrared-harness.mjs sync`), replaces them, and a change to one belongs in harness-template. Every other file is this repository's. `init` and `sync` add `version` (the template's) and `files` (each vendored file's sha256, as installed) here, and `validate` fails on a vendored file that no longer matches.",
+    "vendor": [
+      "cli",
+      "scripts",
+      "claudeSettings",
+      "claudeHooks",
+      "claudeIgnore"
+    ],
+    "version": "0.4.1",
+    "files": {
+      ".claude/.gitignore": "sha256-760a59c776e2db61ebc6dee651852745ed4cb62c756f86b27214b48746492b9d",
+      ".claude/hooks/guard.mjs": "sha256-b3e948e61b496a3540cb57ef12db9d255f6c6b5fe3e8dd37352c5f870fd55386",
+      ".claude/hooks/session-start.mjs": "sha256-255087cd73390124375d196022f9d436de89ac8a67d5ddf095d5a7c08d0e6fac",
+      ".claude/settings.json": "sha256-a67ebce9cfe44bc147d9aa9a7b74874c81822ee23455c0b73551eea180a810ca",
+      ".infrared/bin/infrared-harness.mjs": "sha256-93686718c0979381da278b73f0df48340b794cbbcc730cd2d3996fcfbe698e63",
+      ".infrared/scripts/clean-state-check.sh": "sha256-e91929ed31d616dde95098a79d8e95d24b0ee30f8dd4b554002b20407268ccf3",
+      ".infrared/scripts/credentials.mjs": "sha256-a1ccef44b2838d7a797b702a0b2fc7db951283a506ed098a0bd323d66a215789",
+      ".infrared/scripts/verify-feature.sh": "sha256-6f43fd192d7f3a1aea509117945150cd9599a0b38f0a3afb7a174574109cd95f"
+    }
+  }
+}

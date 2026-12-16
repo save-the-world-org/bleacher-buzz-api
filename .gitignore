@@ -1,0 +1,11 @@
+/bin/
+# make run's data: a workstation's roster, never committed.
+/.data/
+*.test
+*.out
+coverage.*
+.DS_Store
+.env
+*.local
+# The evidence of a session (the evidence skill): shown on a run, never committed.
+/.infrared/artifacts/

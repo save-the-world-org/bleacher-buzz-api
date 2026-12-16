@@ -1,0 +1,18 @@
+# Cloud Native Buildpacks descriptor (kpack / pack build): Infrared builds the image from this file.
+
+[_]
+schema-version = "0.2"
+name = "bleacher-buzz-api"
+
+# The agent harness and the workstation's files never ship in the image (ADR 0019). Nor does .git/: kpack's clone keeps
+# it, and its blobs hold every file left out here (infrared-docs-internal ADR 0093).
+[io.buildpacks]
+exclude = [".git/", ".infrared/", ".claude/", "AGENTS.md", "CLAUDE.md", "/bin/", "/.data/"]
+
+[[io.buildpacks.build.env]]
+name = "BP_GO_TARGETS"
+value = "./cmd/bleacher-buzz-api"
+
+[[io.buildpacks.build.env]]
+name = "BP_GO_BUILD_FLAGS"
+value = "-trimpath"
