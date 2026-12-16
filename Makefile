@@ -1,9 +1,9 @@
 # Bleacher Buzz api's gate and its workstation targets.
 
 BIN := $(CURDIR)/bin
-GOLANGCI_LINT_VERSION ?= v2.14.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 GOLANGCI_LINT ?= $(shell command -v golangci-lint 2>/dev/null || echo $(BIN)/golangci-lint)
-GOVULNCHECK_VERSION ?= v1.9.0
+GOVULNCHECK_VERSION ?= v1.11.0
 
 # The workstation's own data and passcodes, for make run alone: never an environment's. The binary has no defaults.
 DATA_DIR ?= $(CURDIR)/.data
